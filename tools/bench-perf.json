@@ -1,0 +1,85 @@
+{
+  "label": "perf",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "day-sun": {
+    "rafMed": 6.9,
+    "rafP95": 8.7,
+    "syncMed": 12.4,
+    "syncP95": 17.5,
+    "calls": 800,
+    "tris": 601086,
+    "pr": 1.75,
+    "buf": "2800x1575",
+    "q": {
+      "level": 0,
+      "pr": 1.75,
+      "fps": 46,
+      "steps": [
+        1.75,
+        1.5,
+        1.25,
+        1,
+        0.85,
+        0.7
+      ],
+      "shadowEvery": 2,
+      "locked": true,
+      "force": {},
+      "sample": {}
+    }
+  },
+  "day-default": {
+    "rafMed": 8.9,
+    "rafP95": 11.2,
+    "syncMed": 13.4,
+    "syncP95": 17.7,
+    "calls": 1345,
+    "tris": 901264,
+    "pr": 1.75,
+    "buf": "2800x1575",
+    "q": {
+      "level": 0,
+      "pr": 1.75,
+      "fps": 45,
+      "steps": [
+        1.75,
+        1.5,
+        1.25,
+        1,
+        0.85,
+        0.7
+      ],
+      "shadowEvery": 2,
+      "locked": true,
+      "force": {},
+      "sample": {}
+    }
+  },
+  "night": {
+    "rafMed": 6.9,
+    "rafP95": 9.1,
+    "syncMed": 14.9,
+    "syncP95": 21.8,
+    "calls": 821,
+    "tris": 614972,
+    "pr": 1.75,
+    "buf": "2800x1575",
+    "q": {
+      "level": 0,
+      "pr": 1.75,
+      "fps": 43,
+      "steps": [
+        1.75,
+        1.5,
+        1.25,
+        1,
+        0.85,
+        0.7
+      ],
+      "shadowEvery": 2,
+      "locked": true,
+      "force": {},
+      "sample": {}
+    }
+  }
+}

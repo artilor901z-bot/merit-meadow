@@ -1,0 +1,4 @@
+noperf ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)
+2s:3.7fps@1.75  4s:4fps@1.75  6s:4.8fps@1.75  8s:4fps@1.75  11s:3.6fps@1.75  13s:4.2fps@1.75  15s:4.4fps@1.75  17s:4.2fps@1.75  19s:4.1fps@1.75  21s:4.3fps@1.75  23s:4.1fps@1.75  26s:4.2fps@1.75  28s:4.4fps@1.75  30s:4.4fps@1.75
+perf ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)
+2s:3.7fps@1.75  4s:4.3fps@1.75  6s:4.4fps@1.75  8s:1.5fps@1.25  10s:6.9fps@1.25  12s:7.1fps@0.85  14s:8.5fps@0.85  17s:8.1fps@0.7  19s:8fps@0.7  21s:7.8fps@0.85(cpu)  23s:8.5fps@0.85(cpu)  25s:8.2fps@0.85(cpu)  27s:8.8fps@0.85(cpu)  29s:8fps@0.85(cpu)

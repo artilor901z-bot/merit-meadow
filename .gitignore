@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+node_modules/
+# 构建产物：网站用 docs/index.html（python build.py 后复制过去）
+dist/
+# 课程报告与截图不公开
+report/

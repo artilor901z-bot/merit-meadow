@@ -1,0 +1,4 @@
+noperf ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+3s:0.9fps@1.5  6s:0.7fps@1.5  9s:0.7fps@1.5  12s:0.7fps@1.5  15s:0.7fps@1.5  17s:0.7fps@1.5  20s:0.7fps@1.5  23s:0.7fps@1.5  26s:0.7fps@1.5  29s:0.7fps@1.5  31s:0.7fps@1.5  34s:0.7fps@1.5  37s:0.7fps@1.5  40s:0.7fps@1.5  43s:0.7fps@1.5  46s:0.7fps@1.5  48s:0.7fps@1.5  51s:0.7fps@1.5  54s:0.7fps@1.5  57s:0.7fps@1.5  60s:0.7fps@1.5
+perf ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+3s:0.9fps@1.5  6s:0.7fps@1.5  9s:0.7fps@1.5  13s:0.5fps@1  16s:1.5fps@1  18s:0.8fps@0.7  21s:1.9fps@0.7  24s:1.5fps@0.7  26s:1.6fps@0.7  29s:1.9fps@0.7  31s:1.6fps@0.7  34s:1.6fps@0.7  36s:1.6fps@0.7  39s:1.6fps@0.7  41s:1.6fps@0.7  44s:1.6fps@0.7  47s:1.6fps@0.7  49s:1.6fps@0.7  52s:1.5fps@0.7  54s:1.6fps@0.7  57s:1.6fps@0.7  59s:1.5fps@0.7

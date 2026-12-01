@@ -1,0 +1,423 @@
+<title>功德草原</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  /* 布局：顶部一条毛玻璃胶囊导航（Daygo 式），其下一枚状态胶囊和生灵标签；底部一张浮起的建造卡；图鉴是一张米色手绘纸（Colorfigures 式） */
+  :root {
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-hi: rgba(255, 255, 255, 0.86);
+    --glass-line: rgba(255, 255, 255, 0.8);
+    --ink: #1f1d26;
+    --ink-2: #5e5a6c;
+    --ink-3: #8e8a9c;
+    --orange: #f3854b;
+    --orange-2: #ff9f5f;
+    --pink: #e9658f;
+    --shadow: 0 10px 34px rgba(70, 60, 110, 0.16), 0 1px 2px rgba(70, 60, 110, 0.08);
+    --sky: #c9cdf0;
+    --paper: #f1ede4;
+    --paper-ink: #1d1b1a;
+    --f-ui: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --f-cjk: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --f-serif: "Instrument Serif", "Noto Serif SC", serif;
+    --f-mono: "IBM Plex Mono", "Noto Sans SC", ui-monospace, monospace;
+    --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+    --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    color-scheme: light;
+  }
+  /* 入夜后界面切到深色（跟着游戏里的时间走） */
+  :root[data-appearance="dark"] {
+    --glass: rgba(26, 28, 58, 0.62);
+    --glass-hi: rgba(34, 36, 72, 0.86);
+    --glass-line: rgba(255, 255, 255, 0.12);
+    --ink: #f2f0fa;
+    --ink-2: #b4b0cc;
+    --ink-3: #8c88a8;
+    --shadow: 0 10px 34px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--sky); color: var(--ink); font-family: var(--f-ui); -webkit-font-smoothing: antialiased; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .glass { background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); transition: background .6s var(--ease), color .6s var(--ease); }
+
+  /* 开场 */
+  #title { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; z-index: 8; animation: titleIn 5.6s var(--ease) forwards; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+  #title h1 { margin: 0; font-family: var(--f-cjk); font-weight: 700; font-size: clamp(36px, 6.4vw, 78px); line-height: 1.12; letter-spacing: 0.02em; color: #24212c; text-wrap: balance; }
+  #title h1 em { font-style: normal; background: linear-gradient(90deg, #ff8d4d, #e9658f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #title p { margin: 14px 0 0; font-family: var(--f-serif); font-style: italic; font-size: clamp(22px, 3vw, 34px); color: #4b4658; }
+  /* 英文：拉丁字体排在前面，否则弯撇号会用中文字体的全角字形 */
+  [data-lang="en"] { --f-cjk: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --f-ui: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  [data-lang="en"] #title h1 { font-family: var(--f-serif); font-weight: 400; font-size: clamp(34px, 5.6vw, 76px); line-height: 1.08; letter-spacing: 0; }
+  @keyframes titleIn { 0% { opacity: 0; transform: translateY(14px); filter: blur(8px); } 18% { opacity: 1; transform: none; filter: blur(0); } 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+  /* 顶部导航胶囊 */
+  #nav { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 8px; width: max-content; white-space: nowrap; border-radius: 999px; max-width: calc(100vw - var(--gutter-l) - var(--gutter-r)); box-sizing: border-box; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 2px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .brand svg { width: 28px; height: 28px; flex: none; }
+  .merit { display: flex; align-items: baseline; gap: 6px; padding: 0 10px; border-left: 1px solid var(--glass-line); white-space: nowrap; }
+  .merit small { font-size: 12px; color: var(--ink-2); font-family: var(--f-cjk); }
+  #merit { font-family: var(--f-serif); font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+  #rate { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--glass-hi); border: 1px solid var(--glass-line); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill svg { width: 16px; height: 16px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; cursor: pointer; padding: 0; background: var(--glass-hi); border: 1px solid var(--glass-line); }
+  .icon-btn svg { width: 17px; height: 17px; }
+  #btn-codex { width: auto; padding: 0 14px; gap: 6px; display: inline-flex; align-items: center; color: #fff; border: 0; background: linear-gradient(180deg, var(--orange-2), var(--orange)); box-shadow: 0 6px 16px rgba(243, 133, 75, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35); font-weight: 700; font-size: 14px; }
+  #btn-lang { font: 700 13px/1 var(--f-ui); }
+  #btn-sound.off .wave { display: none; }
+  #btn-sound:not(.off) .mute { display: none; }
+
+  /* 状态胶囊与生灵标签 */
+  #status { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 72px); left: 50%; transform: translateX(-50%); z-index: 5; display: grid; justify-items: center; gap: 8px; width: max-content; max-width: calc(100vw - var(--gutter-l) - var(--gutter-r)); }
+  .status-pill { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--ink-2); white-space: nowrap; max-width: 100%; box-sizing: border-box; }
+  .rec { width: 8px; height: 8px; border-radius: 50%; background: #eb5635; box-shadow: 0 0 0 3px rgba(235, 86, 53, 0.18); flex: none; animation: rec 2s ease-in-out infinite; }
+  #guest-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bar { width: 64px; height: 4px; border-radius: 4px; background: rgba(120, 110, 160, 0.2); overflow: hidden; flex: none; }
+  #guest-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--orange-2), var(--pink)); transition: width .3s linear; }
+  .bar.full #guest-fill { animation: breathe 1.6s ease-in-out infinite; }
+  .herd { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; color: var(--ink-2); font-family: var(--f-cjk); background: var(--glass-hi) !important; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; }
+  .chip b { color: var(--ink); font-family: var(--f-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chip.zero i, .chip.zero b { opacity: 0.4; }
+  .chip.zero { color: var(--ink-3); }
+
+  /* 提示 */
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 150px); transform: translate(-50%, -8px); opacity: 0; z-index: 6; pointer-events: none; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-family: var(--f-cjk); max-width: calc(100vw - 32px); box-sizing: border-box; text-align: center; transition: transform .5s var(--ease), opacity .5s var(--ease); }
+  #toast.show { transform: translate(-50%, 0); opacity: 1; }
+  #hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tray-h, 150px) + 30px); transform: translateX(-50%); z-index: 5; pointer-events: none; padding: 8px 18px; border-radius: 999px; font-size: 15px; font-family: var(--f-cjk); white-space: nowrap; animation: pulse 2.4s ease-in-out infinite; }
+  #mode { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tray-h, 150px) + 26px); transform: translateX(-50%); z-index: 6; padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 10px; border-radius: 999px; font-size: 14px; font-family: var(--f-cjk); white-space: nowrap; }
+  #mode b { font-weight: 700; }
+  #mode span { color: var(--ink-2); }
+  #mode .m-lead { color: inherit; }
+  #btn-cancel { border: 1px solid var(--glass-line); background: var(--glass-hi); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+
+  /* 建造卡 */
+  #tray-wrap { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); display: flex; justify-content: center; z-index: 5; pointer-events: none; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+  #tray { pointer-events: auto; display: flex; gap: 8px; overflow-x: auto; max-width: 100%; box-sizing: border-box; padding: 10px; border-radius: 22px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  #tray::-webkit-scrollbar { display: none; }
+  .card { flex: none; width: 96px; padding: 8px 6px 8px; display: grid; justify-items: center; gap: 3px; cursor: pointer; text-align: center; border-radius: 16px; border: 1px solid transparent; background: var(--glass-hi); scroll-snap-align: start; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s, opacity .25s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(70, 60, 110, 0.14); }
+  .card.on { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(243, 133, 75, 0.25), 0 8px 20px rgba(243, 133, 75, 0.25); transform: translateY(-4px); }
+  .card.dim { opacity: 0.5; }
+  .orb { width: 52px; height: 52px; display: grid; place-items: center; }
+  .card .thumb, .cost img { filter: brightness(0) opacity(0.72); }
+  :root[data-appearance="dark"] .card .thumb, :root[data-appearance="dark"] .cost img { filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5)); }
+  .card .thumb { width: 46px; height: 46px; }
+  .card .name { font-size: 13.5px; font-weight: 700; font-family: var(--f-cjk); }
+  .costs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; font-size: 11px; color: var(--ink-2); line-height: 1.45; font-family: var(--f-cjk); }
+  .cost { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
+  .cost img { width: 15px; height: 15px; }
+  .cost.merit { color: var(--orange); font-weight: 600; }
+  .inc { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  /* 飘字与连击 */
+  #floaters { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+  .floater { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--f-serif); font-size: 26px; color: #fff; text-shadow: 0 0 12px rgba(255, 170, 90, 0.95), 0 1px 2px rgba(80, 40, 20, 0.6); animation: rise 1.1s var(--ease) forwards; }
+  .floater.big { font-size: 40px; font-style: italic; color: #fff4dc; text-shadow: 0 0 20px rgba(255, 140, 80, 1), 0 1px 3px rgba(80, 40, 20, 0.7); animation: riseBig 1.7s var(--ease) forwards; }
+  .floater.soft { font-family: var(--f-cjk); font-size: 15px; text-shadow: 0 0 10px rgba(150, 220, 200, 0.95), 0 1px 2px rgba(20, 60, 50, 0.7); }
+  #combo { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; color: #fff; text-shadow: 0 0 12px rgba(255, 150, 90, 0.95), 0 1px 2px rgba(60, 30, 10, 0.6); }
+  #combo b { font-family: var(--f-serif); font-size: 34px; font-weight: 400; }
+  #combo span { font-size: 13px; font-family: var(--f-cjk); letter-spacing: 0.2em; }
+  #combo i { font-style: italic; font-family: var(--f-serif); font-size: 18px; }
+
+  /* 玩法说明 */
+  #help { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(30, 24, 60, 0.28); padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+  #help .panel { max-width: 460px; width: 100%; box-sizing: border-box; padding: 26px 26px 22px; border-radius: 24px; max-height: calc(100% - 40px); overflow: auto; }
+  #help h2 { margin: 0 0 4px; font-family: var(--f-serif); font-weight: 400; font-size: 40px; line-height: 1.05; }
+  #help .sub { margin: 0 0 16px; color: var(--ink-2); font-family: var(--f-cjk); font-size: 13px; }
+  #help ul { margin: 0 0 16px; padding-left: 1.1em; display: grid; gap: 8px; font-size: 14px; line-height: 1.7; color: var(--ink-2); font-family: var(--f-cjk); }
+  #help .note { margin: -6px 0 16px; font-size: 12px; color: var(--ink-3); font-family: var(--f-cjk); }
+  #help .acts { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  #help .acts button { border-radius: 999px; padding: 8px 20px; cursor: pointer; font-weight: 600; font-family: var(--f-cjk); }
+  #btn-reset { background: var(--glass-hi); border: 1px solid var(--glass-line); }
+  #btn-reset.armed { background: #eb5635; color: #fff; border-color: #eb5635; }
+  #btn-close { color: #fff; border: 0; background: linear-gradient(180deg, var(--orange-2), var(--orange)); box-shadow: 0 6px 16px rgba(243, 133, 75, 0.4); }
+
+  /* ---------- 图鉴（手绘纸） ---------- */
+  #codex { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(30, 24, 50, 0.38); padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--gutter-r) calc(env(safe-area-inset-bottom, 0px) + 16px) var(--gutter-l); box-sizing: border-box; }
+  .book { width: min(1180px, 100%); height: min(760px, 100%); display: grid; grid-template-columns: 210px minmax(0, 1fr); background: var(--paper); color: var(--paper-ink); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(20, 14, 40, 0.45); font-family: var(--f-mono); }
+  .book aside { border-right: 1.5px solid rgba(29, 27, 26, 0.12); padding: 20px 12px; overflow-y: auto; min-height: 0; }
+  .book aside h3 { margin: 0 4px 2px; font-size: 14px; font-weight: 500; }
+  .book aside p { margin: 0 4px 16px; font-size: 12px; color: #7c776e; line-height: 1.5; font-family: var(--f-mono); }
+  #fig-list { display: grid; gap: 4px; }
+  .fig-item { display: grid; gap: 1px; text-align: left; padding: 8px 10px; border-radius: 8px; border: 0; background: transparent; cursor: pointer; font-family: var(--f-mono); }
+  .fig-item small { font-size: 11px; color: #8a857c; }
+  .fig-item span { font-size: 13.5px; font-family: var(--f-cjk); }
+  .fig-item:hover:not(:disabled) { background: rgba(29, 27, 26, 0.06); }
+  .fig-item.on { background: var(--paper-ink); color: var(--paper); }
+  .fig-item.on small { color: #bdb6aa; }
+  .fig-item:disabled { cursor: default; opacity: 0.4; }
+  .book main { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 18px 22px 14px; min-width: 0; min-height: 0; }
+  .fig-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  #fig-title { margin: 0; font-size: 14px; font-weight: 500; }
+  #fig-desc { margin: 4px 0 0; max-width: 46ch; font-size: 12.5px; line-height: 1.6; color: #6c675e; font-family: var(--f-cjk); }
+  .fig-toggles { display: flex; gap: 6px; flex: none; }
+  .fig-btn { border: 1.5px solid var(--paper-ink); background: transparent; border-radius: 999px; padding: 5px 13px; cursor: pointer; font-family: var(--f-cjk); font-size: 13px; color: var(--paper-ink); white-space: nowrap; transition: background .15s, color .15s; }
+  .fig-btn:hover { background: rgba(29, 27, 26, 0.07); }
+  .fig-btn.on { background: var(--paper-ink); color: var(--paper); }
+  #fig-close { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+  #fig-stage { position: relative; min-height: 0; margin-top: 8px; }
+  #fig-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  #fig-actions { position: absolute; left: 0; top: 0; z-index: 2; display: grid; justify-items: start; gap: 8px; }
+  #fig-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+  #fig-leaders line { stroke: var(--paper-ink); stroke-width: 1.2; }
+  #fig-leaders circle { fill: var(--paper-ink); }
+  #fig-labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .fig-label { position: absolute; left: 0; top: 0; padding: 2px 7px; border: 1.2px solid var(--paper-ink); border-radius: 4px; background: var(--paper); font-size: 12px; font-family: var(--f-cjk); white-space: nowrap; }
+  .fig-pop { position: absolute; transform: translate(-50%, -50%); font-family: var(--f-cjk); font-weight: 700; font-size: 16px; pointer-events: none; animation: rise 1.2s var(--ease) forwards; color: var(--paper-ink); z-index: 3; }
+  .fig-foot { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; padding-top: 12px; border-top: 1.5px solid rgba(29, 27, 26, 0.12); }
+  .fig-foot label, .fig-foot .lbl { display: block; font-size: 11px; letter-spacing: 0.08em; color: #6c675e; margin-bottom: 8px; }
+  #fig-wobble { width: 180px; accent-color: var(--paper-ink); }
+  #fig-colors { display: flex; gap: 8px; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--paper-ink); cursor: pointer; padding: 0; }
+  .swatch.on { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--paper-ink); }
+  .fig-views { display: flex; gap: 6px; }
+  .zoom { margin-left: auto; display: flex; align-items: center; gap: 4px; border: 1.5px solid var(--paper-ink); border-radius: 999px; padding: 2px 4px; font-size: 12px; }
+  .zoom button { border: 0; background: transparent; cursor: pointer; width: 24px; height: 24px; font-size: 15px; }
+  #fig-zoom-val { min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+
+
+  /* ---------- 联机：邻岛 ---------- */
+  #btn-net { width: auto; padding: 0 12px 0 10px; gap: 6px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; font-family: var(--f-cjk); position: relative; }
+  #net-count { min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; font-size: 11px; font-family: var(--f-ui); color: #fff; background: linear-gradient(180deg, var(--orange-2), var(--orange)); }
+  #net { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(30, 24, 60, 0.28); padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+  #net .panel { max-width: 480px; width: 100%; box-sizing: border-box; padding: 24px 24px 20px; border-radius: 24px; max-height: calc(100% - 40px); overflow: auto; }
+  #net h2 { margin: 0; font-family: var(--f-serif); font-weight: 400; font-size: 40px; line-height: 1.05; }
+  #net .sub { margin: 2px 0 14px; color: var(--ink-2); font-family: var(--f-cjk); font-size: 13px; line-height: 1.6; }
+  #net-state { margin: 0 0 10px; font-size: 12px; color: var(--ink-3); font-family: var(--f-cjk); }
+  #net-state:empty { display: none; }
+  #net-list { display: grid; gap: 8px; margin-bottom: 16px; }
+  .net-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 16px; background: var(--glass-hi); border: 1px solid var(--glass-line); }
+  .net-row > div { display: grid; gap: 2px; min-width: 0; }
+  .net-row b { font-family: var(--f-cjk); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .net-row small { font-size: 12px; color: var(--ink-2); font-family: var(--f-cjk); font-variant-numeric: tabular-nums; }
+  .net-go { flex: none; border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; color: #fff; font-weight: 700; font-family: var(--f-cjk); background: linear-gradient(180deg, var(--orange-2), var(--orange)); box-shadow: 0 6px 16px rgba(243, 133, 75, 0.35); }
+  .net-go:disabled { background: var(--glass); color: var(--ink-3); box-shadow: none; cursor: default; }
+  .net-empty { margin: 0; padding: 14px; border-radius: 16px; border: 1px dashed var(--glass-line); background: var(--glass); font-size: 13px; line-height: 1.7; color: var(--ink-2); font-family: var(--f-cjk); }
+  .net-lbl { display: block; margin: 0 0 8px; font-size: 12px; color: var(--ink-2); font-family: var(--f-cjk); }
+  #net-species { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  #net-species .sp { cursor: pointer; border: 1px solid var(--glass-line); }
+  #net-species .sp.on { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(243, 133, 75, 0.22); color: var(--ink); }
+  #net .acts { display: flex; justify-content: flex-end; }
+  #net-close { border-radius: 999px; padding: 8px 22px; cursor: pointer; font-weight: 600; font-family: var(--f-cjk); color: #fff; border: 0; background: linear-gradient(180deg, var(--orange-2), var(--orange)); }
+  #net-labels { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+  .net-tag { position: absolute; left: 0; top: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-family: var(--f-cjk); white-space: nowrap; color: #fff; background: rgba(40, 34, 70, 0.42); border: 1px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: opacity .3s; }
+  .net-tag.me { background: linear-gradient(180deg, var(--orange-2), var(--orange)); border-color: transparent; }
+  #net-guests { font-size: 12.5px; }
+  #net-guests b { font-family: var(--f-ui); }
+  /* 做客 */
+  .code-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 18px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(243, 133, 75, 0.16), rgba(233, 101, 143, 0.12)); border: 1px solid var(--glass-line); }
+  .code-card > div { display: grid; gap: 2px; }
+  .code-card .net-lbl { margin: 0; }
+  #my-code { font-family: var(--f-ui); font-size: 30px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  #btn-copy-code { border: 1px solid var(--glass-line); background: var(--glass-hi); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-family: var(--f-cjk); font-weight: 600; color: var(--ink); }
+  .open-tog { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); font-family: var(--f-cjk); cursor: pointer; }
+  .open-tog input { accent-color: var(--orange); width: 15px; height: 15px; margin: 0; }
+  .code-form { margin: 0 0 14px; }
+  .code-form > div { display: flex; gap: 8px; }
+  #code-input { flex: 1; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass-hi); color: var(--ink); font: 600 18px/1 var(--f-ui); letter-spacing: 0.14em; text-transform: uppercase; }
+  #code-input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(243, 133, 75, 0.22); }
+  #code-input::placeholder { color: var(--ink-3); opacity: 0.6; }
+  #code-msg { margin: 6px 4px 0; min-height: 1em; font-size: 12px; color: var(--pink); font-family: var(--f-cjk); }
+  #code-msg.ok { color: var(--ink-2); }
+  #code-msg:empty { display: none; }
+  #link-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 10px; vertical-align: middle; background: #5cc98a; box-shadow: 0 0 0 3px rgba(92, 201, 138, 0.22); }
+  .net-down #link-dot { background: #f0b44a; box-shadow: 0 0 0 3px rgba(240, 180, 74, 0.25); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.35; } }
+  #visit-code { font-family: var(--f-ui); font-size: 12px; letter-spacing: 0.08em; padding: 1px 7px; border-radius: 6px; background: var(--glass-hi); border: 1px solid var(--glass-line); margin-left: 4px; }
+  #visit-code:empty { display: none; }
+  #btn-avatar { width: auto; padding: 0 12px 0 10px; gap: 6px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; font-family: var(--f-cjk); }
+  #btn-avatar.on { color: #fff; border-color: transparent; background: linear-gradient(180deg, var(--orange-2), var(--orange)); }
+  .embodied:not(.visiting) #visit-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tray-h, 150px) + 26px); }
+  .embodied:not(.visiting) #hint { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tray-h, 150px) + 84px); }
+  .net-down #visit-bar::after { content: '重新连接中…'; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  [data-lang="en"] .net-down #visit-bar::after { content: 'Reconnecting…'; }
+  #visit-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; max-width: calc(100vw - var(--gutter-l) - var(--gutter-r)); box-sizing: border-box; font-family: var(--f-cjk); font-size: 14px; }
+  #visit-bar .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #visit-bar .who small { color: var(--ink-2); margin-left: 6px; }
+  #visit-away { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+  #visit-emotes { display: flex; gap: 4px; }
+  .emo { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--glass-line); background: var(--glass-hi); cursor: pointer; font-size: 15px; padding: 0; }
+  #btn-home { border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; color: #fff; font-weight: 700; white-space: nowrap; background: linear-gradient(180deg, var(--orange-2), var(--orange)); box-shadow: 0 6px 16px rgba(243, 133, 75, 0.35); }
+  .visiting #tray-wrap, .visiting #status .status-pill, .visiting #btn-reset { display: none !important; }
+  .visiting { --tray-h: 40px; }
+  #perf-hud { position: fixed; left: 12px; bottom: 12px; z-index: 20; padding: 6px 10px; border-radius: 8px; background: rgba(20, 18, 40, 0.72); color: #e8e6ff; font: 12px/1.4 var(--f-mono); pointer-events: none; }
+  @media (max-width: 760px) {
+    #btn-net span, #btn-avatar span { display: none; }
+    #btn-avatar { padding: 0 8px; }
+    #btn-net { padding: 0 8px; }
+    #visit-bar { gap: 6px; padding: 6px 6px 6px 12px; font-size: 13px; }
+    #visit-bar .who small, #visit-away { display: none; }
+    .emo { width: 30px; height: 30px; }
+  }
+
+  /* 英文标签更长：窄一些的桌面先收起品牌字和每秒功德，保证导航一行放下 */
+  @media (max-width: 1000px) {
+    [data-lang="en"] .brand span, [data-lang="en"] #rate { display: none; }
+  }
+
+  @keyframes rise { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.85); } 15% { opacity: 1; transform: translate(-50%, -60%) scale(1.04); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1); } }
+  @keyframes riseBig { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); } 12% { opacity: 1; transform: translate(-50%, -70%) scale(1.2); } 30% { transform: translate(-50%, -110%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -320%) scale(1); } }
+  @keyframes pulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+  @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  @keyframes rec { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { #hint, .rec, .bar.full #guest-fill { animation: none; } #title { animation-duration: 3s; } }
+
+  @media (max-width: 760px) {
+    .brand span, #rate { display: none; }
+    #merit { font-size: 24px; }
+    #nav { gap: 4px; }
+    .pill { padding: 0 9px; font-size: 13px; }
+    #btn-codex span { display: none; }
+    #btn-codex { padding: 0 10px; }
+    #status { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+    .status-pill { font-size: 12px; }
+    .bar { width: 40px; }
+    .card { width: 78px; }
+    .orb { width: 40px; height: 40px; }
+    .card .thumb { width: 36px; height: 36px; }
+    .card .name { font-size: 12px; }
+    .costs, .inc { font-size: 10px; }
+    #toast { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tray-h, 140px) + 74px); }
+    .book { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .book aside { border-right: 0; border-bottom: 1.5px solid rgba(29, 27, 26, 0.12); padding: 10px; }
+    .book aside h3, .book aside p { display: none; }
+    #fig-list { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+    .book main { padding: 12px 12px 10px; }
+    #fig-actions { gap: 6px; }
+    .fig-btn { padding: 4px 10px; font-size: 12px; }
+    .fig-foot { gap: 14px; }
+    #fig-wobble { width: 120px; }
+  }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+<div id="stage"></div>
+
+<div id="title" aria-hidden="true"><h1 data-en="One knock on the wooden fish,<br><em>and the meadow wakes.</em>">敲一声木鱼，<br><em>草原便醒来。</em></h1><p>Every knock, kept.</p></div>
+
+<nav id="nav" class="glass" aria-label="功德草原" data-en-aria="Merit Meadow">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#e2533a"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#232b5c"/><ellipse cx="16" cy="18.5" rx="9.5" ry="7.5" fill="url(#mg)"/><path d="M10.5 20.5q5.5 2.4 11 0" stroke="#4a1a10" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="12.5" cy="16" r="1.4" fill="#4a1a10"/><circle cx="19.5" cy="16" r="1.4" fill="#4a1a10"/><path d="M12 11.5q4-3 8 0" stroke="#ffd59a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <span data-en="Merit Meadow">功德草原</span>
+  </div>
+  <div class="merit" aria-label="功德" data-en-aria="Merit"><small data-en="Merit">功德</small><span id="merit">0</span><span id="rate">+0/秒</span></div>
+  <span class="pill" id="clock-pill"><svg id="clock-icon" viewBox="0 0 24 24" fill="none" stroke="#f3854b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span id="clock">06:05</span></span>
+  <button id="btn-codex" class="icon-btn" type="button" aria-label="打开图鉴" data-en-aria="Open Codex"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span data-en="Codex">图鉴</span></button>
+  <button id="btn-sound" class="icon-btn" type="button" aria-label="声音开关" data-en-aria="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+  <button id="btn-lang" class="icon-btn" type="button" aria-label="Switch to English">EN</button>
+  <button id="btn-help" class="icon-btn" type="button" aria-label="玩法说明" data-en-aria="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r="0.7" fill="currentColor"/></svg></button>
+</nav>
+
+<div id="status">
+  <div class="status-pill glass"><span class="rec" aria-hidden="true"></span><span id="guest-label">下一位来客</span><span class="bar"><span id="guest-fill"></span></span></div>
+  <div id="herd" class="herd" aria-label="草原上的小生灵" data-en-aria="Spirit animals on the meadow"><span id="net-guests" class="chip glass" hidden><span data-en="Visitors">来客</span><b>0</b></span></div>
+</div>
+
+<div id="toast" class="glass" role="status" aria-live="polite"></div>
+<div id="hint" class="glass" hidden></div>
+<div id="mode" class="glass" hidden><span class="m-lead" data-en="Placing">正在放下</span> <b></b><span data-en="Click the grass">点草地</span><button id="btn-cancel" type="button" data-en="Cancel">取消</button></div>
+
+<div id="tray-wrap"><nav id="tray" class="glass" aria-label="建造" data-en-aria="Build"></nav></div>
+
+<div id="floaters" aria-hidden="true"></div>
+<div id="combo" hidden aria-hidden="true"><b>0</b><span data-en="combo">连击</span><i></i></div>
+
+
+<div id="net-labels" aria-hidden="true"></div>
+
+<div id="net" hidden>
+  <div class="panel glass" role="dialog" aria-labelledby="net-title">
+    <h2 id="net-title">Neighbours<i id="link-dot" title="已连接" data-en-title="Connected"></i></h2>
+    <p class="sub" data-en="Become a spirit animal and wander someone else’s meadow. Knock the wooden fish there, and the merit goes to the host.">邻岛 · 化作一只小生灵，去别人的草原走走；在那里敲木鱼，功德记在岛主名下。</p>
+    <p id="net-state"></p>
+    <div class="code-card">
+      <div><span class="net-lbl" data-en="My island code">我的岛屿码</span><b id="my-code">——</b></div>
+      <button id="btn-copy-code" type="button" data-en="Copy">复制</button>
+      <label class="open-tog"><input id="isle-open" type="checkbox" checked><span data-en="Show in Neighbours list">出现在邻岛列表</span></label>
+    </div>
+    <form id="code-form" class="code-form" autocomplete="off">
+      <label class="net-lbl" for="code-input" data-en="Enter a friend’s island code">输入朋友的岛屿码</label>
+      <div><input id="code-input" inputmode="latin" maxlength="7" placeholder="K7Q 2MX" spellcheck="false" autocapitalize="characters"><button id="btn-code-go" class="net-go" type="submit" disabled data-en="Visit">登岛</button></div>
+      <p id="code-msg" aria-live="polite"></p>
+    </form>
+    <span class="net-lbl" data-en="Meadows open right now">此刻开着门的草原</span>
+    <div id="net-list"></div>
+    <span class="net-lbl" data-en="Go as">化作</span>
+    <div id="net-species"></div>
+    <div class="acts"><button id="net-close" type="button" data-en="OK">好</button></div>
+  </div>
+</div>
+
+<div id="visit-bar" class="glass" hidden>
+  <span class="who"><span id="visit-where"><span data-en="On">正在</span> <b id="visit-host">邻居</b><span data-en="’s meadow"> 的草原</span> <code id="visit-code"></code></span><small><span data-en="You’re a ">你是一只</span><span id="visit-me"></span></small></span>
+  <span id="visit-away" hidden data-en="The host is away">岛主暂时不在</span>
+  <span id="visit-emotes"></span>
+  <button id="btn-home" type="button" data-en="Go home">回家</button>
+</div>
+
+<div id="help" hidden>
+  <div class="panel glass" role="dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How it works</h2>
+    <p class="sub" data-en="Merit Meadow · How to play">功德草原 · 玩法</p>
+    <ul>
+      <li data-en="Click the wooden fish, or press Space, to gather merit. Knocks in quick succession build a combo, and now and then one lands a “Great merit”.">点木鱼，或按空格，积攒功德。连续敲击有连击加成，偶尔会敲出「大功德」。</li>
+      <li data-en="With enough merit, spirit animals follow the sound: Sheep, Chick, Cow, Rabbit, and with luck the Nine-colour Deer. The meadow holds up to 16. Every two arrivals light one more candle on the stone altar.">功德攒够，就会有小生灵循声而来：小羊、小鸡、小牛、小兔，运气好还有九色鹿。草原最多住 16 只。每来两位，石台上就多点亮一支烛。</li>
+      <li data-en="Pick something from the tray at the bottom and click the grass to place it; the spirit animals it needs will walk over and turn into it. “Released Koi” needs no placing and goes straight into the jade pond.">在底部挑一样东西，点草地放下，需要的小生灵会走过去化作草木。「放生锦鲤」不用放置，直接进碧池。</li>
+      <li data-en="Click a building, double-click a spirit animal, or press “Codex” in the top bar to open the hand-drawn Codex. Try its buttons, X-ray and Labels.">点建筑、双击小生灵，或点顶栏的「图鉴」，可以打开手绘图鉴：试试里面的按钮、透视和标注。</li>
+      <li data-en="Build the Pagoda and a giant sky manta will come; click it for a blessing. Drag to turn the view, scroll or pinch to zoom, right-click or Esc to cancel placing.">建成石塔，巨大的光鳐会来，点它可得赐福。拖拽转动视角，滚轮或双指缩放，右键或 Esc 取消放置。</li>
+      <li data-en="Press “Avatar” in the top bar to become a Sheep (or another spirit animal) and walk the meadow: WASD / arrow keys to move, or click the grass; 1 2 3 to emote.">点顶栏的「化身」，自己化作一只小羊（或别的小生灵）下草原走走：WASD / 方向键走动，也可以点草地；1 2 3 发表情。</li>
+      <li data-en="Press “Neighbours” to send your six-character island code to a friend, or enter theirs to visit. Knock the wooden fish on someone else’s island and the merit goes to the host. A code only works while its host is online.">点「邻岛」：把你的六位岛屿码发给朋友，或输入朋友的码登岛做客。在别人的岛上敲木鱼，功德记在岛主名下。岛主在线时码才有效。</li>
+    </ul>
+    <p class="note" data-en="Progress is saved only in this browser.">进度只保存在这个浏览器里。</p>
+    <div class="acts"><button id="btn-reset" type="button" data-en="Start over">重新开始</button><button id="btn-close" type="button" data-en="OK">好</button></div>
+  </div>
+</div>
+
+<div id="codex" hidden>
+  <div class="book" role="dialog" aria-labelledby="fig-title">
+    <aside>
+      <h3 data-en="Merit Codex">功德图鉴</h3>
+      <p data-en="Hand-drawn little things you can play with.">手绘的小物件，可以动手玩。</p>
+      <div id="fig-list"></div>
+    </aside>
+    <main>
+      <div class="fig-head">
+        <div><h2 id="fig-title">Fig. 01 — 木鱼</h2><p id="fig-desc"></p></div>
+        <div class="fig-toggles">
+          <button id="fig-see" class="fig-btn" type="button" data-en="X-ray">透视</button>
+          <button id="fig-labels" class="fig-btn on" type="button" data-en="Labels">标注</button>
+          <button id="fig-close" class="fig-btn" type="button" aria-label="合上图鉴" data-en-aria="Close Codex">×</button>
+        </div>
+      </div>
+      <div id="fig-stage">
+        <div id="fig-actions"></div>
+        <svg id="fig-leaders" aria-hidden="true"></svg>
+        <div id="fig-labels-layer" aria-hidden="true"></div>
+      </div>
+      <div class="fig-foot">
+        <div><label for="fig-wobble" data-en="Hand wobble">手绘抖动</label><input id="fig-wobble" type="range" min="0" max="1" step="0.01" value="0.35"></div>
+        <div id="fig-colors-wrap"><span class="lbl" data-en="Colour">颜色</span><div id="fig-colors"></div></div>
+        <div><span class="lbl" data-en="View">视角</span><div class="fig-views"><button id="fig-front" class="fig-btn" type="button" data-en="Front">正视</button><button id="fig-turn" class="fig-btn" type="button" data-en="Turntable">转台</button></div></div>
+        <div class="zoom" aria-label="缩放" data-en-aria="Zoom"><button id="fig-zoom-out" type="button" aria-label="缩小" data-en-aria="Zoom out">−</button><span id="fig-zoom-val">100%</span><button id="fig-zoom-in" type="button" aria-label="放大" data-en-aria="Zoom in">+</button></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
