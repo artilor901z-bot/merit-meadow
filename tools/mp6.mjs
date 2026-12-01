@@ -10,7 +10,7 @@ const LAG = process.argv[3] ? `&lag=${process.argv[3]}` : '';
 // P2P=1：走真的 PeerJS 点对点（需要联网），否则走本地 mock；HOST/GUEST 可指定岛屿码
 const MODE = process.env.P2P ? 'p2p' : 'mock';
 const HOST = process.env.HOST || 'HSTAAA', GUEST = process.env.GUEST || 'GSTBBB';
-const base = 'http://127.0.0.1:8765/dist/index.html';
+const base = process.env.BASE || 'http://127.0.0.1:8765/dist/index.html';
 const A = await launch({ width: 1400, height: 860, dpr: 1 });
 let B;
 const step = (s) => console.log('·', s);
